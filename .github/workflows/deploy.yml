@@ -1,0 +1,53 @@
+# Đặt ở kho truc-han-audio, đường dẫn: .github/workflows/deploy.yml
+name: Tao kho am thanh
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lay script tu kho app
+        uses: actions/checkout@v7
+        with:
+          repository: baxuan874-creator/truc-han
+          path: app
+      - name: Lay am thanh tu audio-cmn
+        uses: actions/checkout@v7
+        with:
+          repository: hugolpz/audio-cmn
+          ref: f759a0f18f27690742957619e1248ed91e9b3f2c
+          path: source
+          sparse-checkout: |
+            64k/hsk
+            64k/syllabs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node app/scripts/audio/buildStore.ts source site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        
