@@ -19,7 +19,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Lay script tu kho app
+      - name: Lay script va noi dung tu kho app
         uses: actions/checkout@v7
         with:
           repository: baxuan874-creator/truc-han
@@ -37,6 +37,23 @@ jobs:
         with:
           node-version: 24
       - run: node app/scripts/audio/buildStore.ts source site
+      - name: Cai ffmpeg va espeak-ng
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Cai Kokoro
+        run: pip install -r app/scripts/audio/requirements.txt
+      - name: Nho file cau da tao
+        uses: actions/cache@v6
+        with:
+          path: kokoro-cache
+          key: kokoro-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kokoro-
+      - name: Tao am thanh cau
+        run: python app/scripts/audio/sentences.py app/content site kokoro-cache
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
@@ -50,4 +67,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
-        
