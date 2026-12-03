@@ -24,6 +24,14 @@ jobs:
         with:
           repository: baxuan874-creator/truc-han
           path: app
+      - name: Lay am tiet nguoi that tu audio-cmn
+        uses: actions/checkout@v7
+        with:
+          repository: hugolpz/audio-cmn
+          ref: f759a0f18f27690742957619e1248ed91e9b3f2c
+          path: source
+          sparse-checkout: |
+            64k/syllabs
       - name: Cai ffmpeg va espeak-ng
         run: |
           sudo apt-get update
@@ -39,10 +47,10 @@ jobs:
         uses: actions/cache@v6
         with:
           path: kokoro-cache
-          key: kokoro-v2-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: kokoro-v2-
+          key: kokoro-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kokoro-v3-
       - name: Tao am thanh
-        run: python app/scripts/audio/sentences.py app/content site kokoro-cache
+        run: python app/scripts/audio/sentences.py app/content site kokoro-cache source
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
